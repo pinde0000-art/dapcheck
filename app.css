@@ -6,4 +6,19 @@
 @media(min-width:1150px){.intro{margin:48px 0 27px}.viewer{height:352px}}
 @media(max-width:760px){.top-inner,main{padding-left:18px;padding-right:18px}.top-inner{height:58px}.brand{font-size:22px}.brand-mark{width:31px;height:31px}.layout{grid-template-columns:1fr;gap:15px}.intro{margin:24px 0 16px}.intro p{font-size:15px}.scan-card,.settings,.results{padding:15px}.panel{border-radius:15px}.panel-head{margin-bottom:12px}.viewer{height:clamp(210px,58vw,300px)}.paper-deck{transform:translateY(-10px) rotate(-9deg) scale(.8)}.focus-frame{inset:10% 12% 22%}.capture-actions{margin:11px 0 9px;gap:7px}.line-btn,.dark-btn{font-size:14px}.mode-row{margin-top:13px}.settings p{margin:7px 0 12px}.sample-card{margin-top:12px;padding:18px 20px}.intro h1{font-size:32px}.viewer-caption{font-size:12px}.guide-link{font-size:13px}.score-btn{min-height:46px}}
 @media(prefers-reduced-motion:no-preference){button{transition:background-color .15s,transform .15s}}
+.scan-card{min-width:0}
+.queue-panel{margin:0 0 12px;padding:10px 12px;background:#f5f8f2;border:1px solid var(--line);border-radius:10px}
+.queue-heading,.queue-tools,.page-list,.page-result-head{display:flex;align-items:center}
+.queue-heading,.page-result-head{justify-content:space-between;gap:8px}
+.queue-heading strong{font-size:14px}
+.queue-tools button{min-height:36px;padding:4px 8px;font-size:13px;color:#385840}
+.page-list{gap:7px;overflow-x:auto;padding:2px 2px 5px;overscroll-behavior-x:contain}
+.page-thumb{flex:none;width:64px;padding:3px;background:#fff;border:2px solid #d5ddd0;border-radius:8px}
+.page-thumb[aria-pressed="true"]{border-color:#40683f;background:#eef5dc}
+.page-thumb img{display:block;width:100%;height:40px;object-fit:contain;background:#edf0e9;border-radius:3px}
+.page-thumb span{display:block;font-size:12px;margin-top:2px}
+.cancel-camera{position:absolute;right:10px;top:10px;padding:6px 12px;border-radius:18px;background:#11271be3;color:white;font-size:13px}
+.page-result-head{margin-top:16px;flex-wrap:wrap}
+.page-result-head h3{margin:0;font-size:17px}
+.page-result-head .text-btn{padding:5px 0}
 

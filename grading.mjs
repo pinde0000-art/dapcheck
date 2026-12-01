@@ -65,11 +65,10 @@ function readGroups(lines) {
 }
 export function gradeLocal(lines,key) {
   const groups=readGroups(lines);
-  const ids=[...new Set([...groups.keys(),...key.keys()])].sort((a,b)=>Number(a)-Number(b));
+  const ids=[...groups.keys()].sort((a,b)=>Number(a)-Number(b));
   return ids.map(id=>{
     const item=groups.get(id), ref=key.get(id);
     let max=ref?.max || 1, expected=ref?.expected || "", answer="";
-    if (!item) return review(id,max,expected,"","사진에서 이 번호를 찾지 못했어요.");
     const printedWeight=item.body.split("\n")[0].match(weightPattern);
     if (printedWeight && !ref && Number(printedWeight[1])>0) max=Number(printedWeight[1]);
     const first=item.body.split("\n")[0].replace(weightPattern,"").trim();
@@ -106,8 +105,13 @@ export function parseVision(response,key) {
     if(it.uncertain!==false || typeof it.earned!=="number" || !Number.isFinite(it.earned) || it.earned<0 || it.earned>max || (!answer && !it.blank) || !expected) return review(id,max,expected,answer,note||"사진에서 확실히 읽을 수 없어요.");
     return {id,max,expected,answer:answer || "미응답",earned:it.earned,note};
   });
-  for(const ref of key.values()) if(!ids.has(ref.id)) items.push(review(ref.id,ref.max,ref.expected,"","이 번호를 사진에서 찾지 못했어요."));
   return items;
+}
+export function missingKeyRows(rows,key) {
+  const found = new Set(rows.map(row => row.id));
+  return [...key.values()].filter(ref => !found.has(ref.id)).map(ref =>
+    review(ref.id,ref.max,ref.expected,"","추가한 사진에서 이 번호를 찾지 못했어요.")
+  );
 }
 export function totals(rows) {
   let possible=0,earned=0,pending=0,correct=0;

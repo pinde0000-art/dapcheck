@@ -9,8 +9,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css">
-<script type="module" src="app.mjs"></script>
+<link rel="stylesheet" href="app.css?v=2">
+<script type="module" src="app.mjs?v=2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true"><defs>
@@ -28,7 +28,7 @@
 </defs></svg>
 <header class="top"><div class="top-inner"><div class="brand"><span class="brand-mark"><svg><use href="#i-scan"/></svg></span>답체크</div><button id="guideBtn" class="guide-link"><svg><use href="#i-guide"/></svg>사용 가이드</button></div></header>
 <main>
-<div class="intro"><h1>시험지 스캔<span>.</span></h1><p>시험지 한 장을 찍고, 문항별 점수를 확인하세요.</p></div>
+<div class="intro"><h1>시험지 스캔<span>.</span></h1><p>시험지를 여러 장 찍고, 전체 점수와 장별 결과를 확인하세요.</p></div>
 <div class="layout">
 <section class="scan-card panel" aria-label="시험지 촬영">
 <div class="panel-head"><h2><svg><use href="#i-scan"/></svg>촬영 화면</h2><span class="status-pill" id="state"><i></i><span>촬영 대기</span></span></div>
@@ -36,12 +36,17 @@
 <div class="grid-bg"></div><video id="video" autoplay playsinline muted hidden></video><img id="photo" alt="채점할 시험지" hidden>
 <div class="paper-deck" id="art" aria-hidden="true"><div class="sheet-back"></div><div class="sheet"><div class="paper-kicker"></div><div class="paper-title"></div><div class="rule"></div><div class="paper-row"><i></i><b></b></div><div class="bubbles"><i></i><i></i><i></i><i></i></div><div class="paper-row"><i></i><b></b></div><div class="bubbles"><i></i><i></i><i></i><i></i></div><div class="paper-row"><i></i><b></b></div><div class="scribble"></div></div><div class="light-line"></div></div>
 <div class="focus-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<button id="cancelCamera" class="cancel-camera" type="button" hidden>촬영 취소</button>
 <span class="viewer-caption" id="caption">시험지를 프레임 안에 맞춰 주세요</span>
 </div>
 <div class="capture-actions"><button id="cameraBtn" class="dark-btn"><svg><use href="#i-camera"/></svg><span>시험지 촬영</span></button><button id="albumBtn" class="line-btn"><svg><use href="#i-album"/></svg>앨범에서 선택</button></div>
+<div id="queuePanel" class="queue-panel" hidden>
+<div class="queue-heading"><strong id="pageCount" aria-live="polite"></strong><div class="queue-tools"><button id="retakeBtn" type="button">다시 찍기</button><button id="removeBtn" type="button">삭제</button></div></div>
+<div id="pageList" class="page-list" role="group" aria-label="채점할 사진"></div>
+</div>
 <button id="scoreBtn" class="score-btn"><svg><use href="#i-spark"/></svg>점수 확인</button>
 <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-<input id="cameraFile" type="file" accept="image/*" capture="environment" hidden><input id="albumFile" type="file" accept="image/*" hidden>
+<input id="cameraFile" type="file" accept="image/*" capture="environment" hidden><input id="albumFile" type="file" accept="image/*" multiple hidden>
 </section>
 <aside>
 <section class="panel settings"><h2><svg><use href="#i-key"/></svg>채점 설정</h2><div class="mode-row"><span>채점 방식</span><strong id="modeLabel">기기 내 자동 채점</strong></div><p id="modeHelp">간단한 계산 문제는 바로 채점해요. 객관식과 단답형은 정답표를 추가해 주세요.</p><button class="line-btn settings-button" id="keyBtn"><svg><use href="#i-sheet"/></svg><span>정답표 입력</span></button><button id="cloudBtn" class="text-btn">사진 AI로 문제 풀이</button></section>
@@ -50,8 +55,8 @@
 </div>
 <section id="results" class="panel results" hidden aria-labelledby="resultTitle"><div class="panel-head"><h2 id="resultTitle" tabindex="-1"><svg><use href="#i-check"/></svg>채점 결과</h2><span id="resultSource"></span></div><div id="summary"></div><div id="items"></div><div class="result-actions"><button id="reviewBtn" class="line-btn">인식한 답 수정</button><button id="rescanBtn" class="line-btn">새 시험지 촬영</button></div></section>
 </main>
-<dialog id="guide"><div class="modal-head"><h2>사용 가이드</h2><button class="close" aria-label="닫기"><svg><use href="#i-x"/></svg></button></div><ol class="instructions"><li><b>시험지를 한 장씩 찍어 주세요.</b><p>밝은 곳에서 종이의 네 모서리와 적은 답이 모두 보이게 촬영하세요.</p></li><li><b>시험지에 맞는 채점 방식을 골라 주세요.</b><p>기기 내 채점은 번호와 답이 한 줄에 있는 단답형과 사칙연산을 읽어요. 문제에 동그라미를 친 답이나 서술형은 ‘사진 AI로 문제 풀이’를 선택하세요.</p></li><li><b>점수 확인을 누르세요.</b><p>사진과 인식한 답을 비교해 보세요. 흐리거나 판단하기 어려운 문항은 확인이 필요하다고 표시해요.</p></li></ol></dialog>
+<dialog id="guide"><div class="modal-head"><h2>사용 가이드</h2><button class="close" aria-label="닫기"><svg><use href="#i-x"/></svg></button></div><ol class="instructions"><li><b>시험지를 한 장씩 찍어 주세요.</b><p>종이의 네 모서리가 보이게 찍고 ‘다음 장 촬영’으로 이어서 찍으세요. 앨범에서 사진 여러 장을 한 번에 선택할 수도 있어요.</p></li><li><b>시험지에 맞는 채점 방식을 골라 주세요.</b><p>기기 내 채점은 번호와 답이 한 줄에 있는 단답형과 사칙연산을 읽어요. 문제에 동그라미를 친 답이나 서술형은 ‘사진 AI로 문제 풀이’를 선택하세요.</p></li><li><b>점수 확인을 누르세요.</b><p>모든 장의 점수를 합산해요. 장별 결과에서 사진과 인식한 답을 비교해 보세요. 흐리거나 판단하기 어려운 문항은 확인이 필요하다고 표시해요.</p></li></ol></dialog>
 <dialog id="keyDialog"><div class="modal-head"><h2>정답표 입력</h2><button class="close" aria-label="닫기"><svg><use href="#i-x"/></svg></button></div><label for="keyText">문항마다 한 줄씩 번호와 정답을 입력하세요.</label><p class="muted">배점은 줄 끝에 [3점]처럼 적을 수 있어요. 생략한 문항은 각 1점이에요.</p><textarea id="keyText" rows="6" placeholder="1. 서울 [3점]&#10;2. ② [2점]&#10;3. 24"></textarea><p id="keyError" class="error-msg" role="alert"></p><button id="saveKey" class="score-btn">정답표 적용</button></dialog>
-<dialog id="cloudDialog"><div class="modal-head"><h2>사진 AI로 문제 풀이</h2><button class="close" aria-label="닫기"><svg><use href="#i-x"/></svg></button></div><p>AI가 문제와 적은 답을 함께 읽고 예상 점수를 계산해요. 정답표를 입력했다면 그 답과 배점을 사용해요.</p><p class="muted">이 방식에서 ‘점수 확인’을 누르면 시험지 사진과 입력한 정답표가 Puter의 AI 서비스로 전송돼요. 이름과 학번은 가리고 찍어 주세요. Puter 로그인이 필요하고 계정 사용량이 차감될 수 있어요.</p><div id="cloudStatus" role="status" class="error-msg"></div><button id="cloudSelect" class="score-btn">사진 AI 사용</button><button id="localSelect" class="text-btn">기기 내 채점 사용</button></dialog>
-<dialog id="editDialog"><div class="modal-head"><h2>인식한 답 수정</h2><button class="close" aria-label="닫기"><svg><use href="#i-x"/></svg></button></div><p class="muted">사진에서 읽은 문장을 직접 고친 뒤 다시 채점하세요. 예를 들어 ‘1. 7 + 5 = 12’ 또는 ‘2. 답: 서울’로 적을 수 있어요.</p><textarea id="editText" rows="8" aria-label="인식한 문항"></textarea><button id="applyEdit" class="score-btn">수정한 답으로 채점</button></dialog>
+<dialog id="cloudDialog"><div class="modal-head"><h2>사진 AI로 문제 풀이</h2><button class="close" aria-label="닫기"><svg><use href="#i-x"/></svg></button></div><p>AI가 문제와 적은 답을 함께 읽고 예상 점수를 계산해요. 정답표를 입력했다면 그 답과 배점을 사용해요.</p><p class="muted">이 방식에서 ‘점수 확인’을 누르면 추가한 시험지 사진을 한 장씩 보내 채점해요. 각 사진과 입력한 정답표가 Puter의 AI 서비스로 전송돼요. 이름과 학번은 가리고 찍어 주세요. Puter 로그인이 필요하고 계정 사용량이 차감될 수 있어요.</p><div id="cloudStatus" role="status" class="error-msg"></div><button id="cloudSelect" class="score-btn">사진 AI 사용</button><button id="localSelect" class="text-btn">기기 내 채점 사용</button></dialog>
+<dialog id="editDialog"><div class="modal-head"><h2 id="editTitle">인식한 답 수정</h2><button class="close" aria-label="닫기"><svg><use href="#i-x"/></svg></button></div><p class="muted">사진에서 읽은 문장을 직접 고친 뒤 다시 채점하세요. 예를 들어 ‘1. 7 + 5 = 12’ 또는 ‘2. 답: 서울’로 적을 수 있어요.</p><textarea id="editText" rows="8" aria-label="인식한 문항"></textarea><button id="applyEdit" class="score-btn">수정한 답으로 채점</button></dialog>
 </body></html>
